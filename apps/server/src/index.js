@@ -251,7 +251,7 @@ async function handleHttpRequest(req, res) {
         return sendJson(res, 401, { error: 'Invalid credentials' });
       }
 
-      const isValid = await verifyPassword(password, user.passwordHash, user.salt, user.passwordAlgorithm || 'pbkdf2-sha512');
+      const isValid = await verifyPassword(password, user.passwordHash, user.salt, user.passwordAlgorithm || 'pbkdf2-sha512'); // gitleaks:allow -- public password-hash algorithm identifier, not a credential
       if (!isValid) {
         return sendJson(res, 401, { error: 'Invalid credentials' });
       }

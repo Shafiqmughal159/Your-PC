@@ -1,4 +1,4 @@
-# Your PC — Local-Network-First PC Remote Management
+# Your PC â€” Local-Network-First PC Remote Management
 
 **Your PC** is an open-source, local-network-first Windows remote management platform that allows users to securely monitor and control their Windows 10/11 computers from an Android smartphone or web browser on the same Wi-Fi / Local Area Network without needing internet access or third-party cloud relays.
 
@@ -27,17 +27,22 @@ Future Internet / Worldwide cloud infrastructure code is preserved for upcoming 
 
    ```powershell
    npm ci
+   npm run build
    ```
 
 2. Copy `.env.example` to `.env`. Generate independent 32-byte random values for `JWT_SECRET` and `AGENT_BOOTSTRAP_SECRET`. Do not reuse the same value.
 
    ```powershell
-   $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
-   $a = New-Object byte[] 32
-   $b = New-Object byte[] 32
-   $rng.GetBytes($a); $rng.GetBytes($b)
-   $jwt = [BitConverter]::ToString($a).Replace('-', '').ToLower()
-   $bootstrap = [BitConverter]::ToString($b).Replace('-', '').ToLower()
+   $jwt = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   $bootstrap = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   $lines = Get-Content .env
+   $lines = $lines | ForEach-Object {
+     if ($_ -match '^JWT_SECRET=') { "JWT_SECRET=$jwt" }
+     elseif ($_ -match '^AGENT_BOOTSTRAP_SECRET=') { "AGENT_BOOTSTRAP_SECRET=$bootstrap" }
+     else { $_ }
+   }
+   Set-Content .env $lines -Encoding ascii
+   Remove-Variable jwt,bootstrap
    ```
 
 3. Set `ALLOWED_ORIGINS` to the exact browser origin(s) you will use, including the port. Set `PUBLIC_APP_URL` to the URL users should receive in password-reset email.
@@ -54,7 +59,7 @@ Future Internet / Worldwide cloud infrastructure code is preserved for upcoming 
 
 5. Open `https://localhost:3301` on the PC. On Android, use the PC's LAN IP with `https://<LAN-IP>:3301`; approve the first TLS certificate prompt only after verifying the PC identity.
 
-The agent displays an eight-character pairing code. It expires after five minutes and refreshes automatically while the agent is connected. Pair it from an authenticated account.
+The Windows Agent opens a visible console window with the explicit instruction `ENTER THIS 8-CHARACTER CODE IN THE YOUR PC PHONE APP` and the current code. Enter that code in the phone app after sign-in. It expires after five minutes and is single-use. If the agent is already running but its console is hidden, rerun `powershell -ExecutionPolicy Bypass -File .\scripts\start-all.ps1 -RestartAgent`; this restarts only the detected Your PC agent process.
 
 The first agent enrollment uses `AGENT_BOOTSTRAP_SECRET`. After enrollment, the agent receives a unique device credential and stores it under the current Windows user's LocalAppData folder. The server stores only a hash of that credential. Do not delete the credential file unless you intend to re-enroll the agent.
 

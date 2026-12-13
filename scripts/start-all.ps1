@@ -1,8 +1,8 @@
-<#
+﻿<#
 .SYNOPSIS
   Safely starts Your PC services without terminating unrelated applications.
 #>
-param([switch]$NoAgent)
+param([switch]$NoAgent,[switch]$RestartAgent)
 $ErrorActionPreference = 'Stop'
 $SourceDir = Split-Path $PSScriptRoot -Parent
 Set-Location $SourceDir
@@ -28,13 +28,15 @@ function Test-Http([string]$Uri) {
     return ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400)
   } catch { return $false }
 }
-function Start-NodeComponent([string]$Name,[string]$WorkingDirectory) {
+function Start-NodeComponent([string]$Name,[string]$WorkingDirectory,[switch]$Visible,[switch]$Agent) {
   $entry = Join-Path $WorkingDirectory 'src\index.js'
   $existing = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -and $_.CommandLine.Contains($entry) }
   if ($existing) { Write-Info "$Name already running (PID $($existing[0].ProcessId)); not starting a duplicate."; return }
   $args = '--env-file=../../.env "' + $entry + '"'
-  Start-Process -FilePath $Node -ArgumentList $args -WorkingDirectory $WorkingDirectory -WindowStyle Hidden
+  if ($Agent) { $args += ' --yourpc-agent' }
+  $windowStyle = if ($Visible) { 'Normal' } else { 'Hidden' }
+  Start-Process -FilePath $Node -ArgumentList $args -WorkingDirectory $WorkingDirectory -WindowStyle $windowStyle
   Write-Info "$Name start requested."
 }
 
@@ -97,12 +99,24 @@ if ($secureWebListeners.Count -eq 0) {
 if (-not $NoAgent) {
   $agentDir = Join-Path $SourceDir 'apps\windows-agent'
   $agentEntry = Join-Path $agentDir 'src\index.js'
-  $agent = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -and ($_.CommandLine.Contains($agentEntry) -or $_.CommandLine -match '--env-file=\.\.\/\.\.\/\.env\s+src/index\.js') }
-  if ($agent) { Write-Ok "Windows agent already running (PID $($agent[0].ProcessId))." }
-  elseif ($serverHealthy) {
-    Start-NodeComponent 'Windows agent' $agentDir
-    Write-Info 'Agent process started; verify authenticated relay connection in its log.'
+  $allNode = Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue
+  $agent = $allNode | Where-Object { $_.CommandLine -and ($_.CommandLine.Contains($agentEntry) -or $_.CommandLine.Contains('--yourpc-agent')) }
+  $legacyAgent = $allNode | Where-Object { $_.CommandLine -and $_.CommandLine -match '--env-file=\.\.\/\.\.\/\.env\s+"?src/index\.js"?' }
+  if ($agent -and $RestartAgent) {
+    foreach ($runningAgent in $agent) {
+      Stop-Process -Id $runningAgent.ProcessId -Force
+      Write-Warn "Restarted only the uniquely identified Your PC agent process (PID $($runningAgent.ProcessId))."
+    }
+    Start-Sleep -Milliseconds 700
+    $agent = @()
+  }
+  if ($agent) {
+    Write-Warn "Windows agent is already running (PID $($agent[0].ProcessId)); no duplicate was started. If its pairing code is hidden, rerun with -RestartAgent."
+  } elseif ($legacyAgent) {
+    Write-Warn 'A legacy Node process uses ambiguous startup arguments. No process was stopped and no second agent was started; restart Windows, then run start-all.ps1 to open the pairing console.'
+  } elseif ($serverHealthy) {
+    Start-NodeComponent 'Windows agent' $agentDir -Visible -Agent
+    Write-Info 'A visible Windows Agent console is opening. Enter the displayed eight-character code in Your PC on your phone.'
   } else {
     Write-Warn 'Agent not started because the backend is not healthy.'
   }

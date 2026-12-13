@@ -2,11 +2,8 @@ import qrcode from 'qrcode';
 import os from 'node:os';
 
 /**
- * Generates an ASCII QR Code string for terminal console display
- * and a DataURL PNG string for web rendering.
- *
- * Payload format:
- * yourpc://pair?server=<lan_https_url>&code=<pairing_code>&exp=<expiry_timestamp>&fp=<cert_fingerprint>&v=1
+ * Generates a terminal QR code and a DataURL PNG for the pairing flow.
+ * The QR payload contains a short-lived, single-use pairing code.
  */
 export async function generatePairingQr({ serverUrl, pairingCode, expiresAt, certFingerprint = '', pcName = '' }) {
   const params = new URLSearchParams({
@@ -19,7 +16,6 @@ export async function generatePairingQr({ serverUrl, pairingCode, expiresAt, cer
   });
   const qrString = `yourpc://pair?${params.toString()}`;
 
-  // Generate ASCII terminal string
   let terminalQr = '';
   try {
     terminalQr = await qrcode.toString(qrString, { type: 'terminal', small: true });
@@ -27,25 +23,19 @@ export async function generatePairingQr({ serverUrl, pairingCode, expiresAt, cer
     terminalQr = `[QR generation error: ${err.message}]`;
   }
 
-  // Generate PNG DataURL for web pairing screen
   let dataUrl = '';
   try {
     dataUrl = await qrcode.toDataURL(qrString, { errorCorrectionLevel: 'M', margin: 2 });
-  } catch (err) {
+  } catch {
     dataUrl = '';
   }
 
-  return {
-    qrString,
-    terminalQr,
-    dataUrl
-  };
+  return { qrString, terminalQr, dataUrl };
 }
 
-/**
- * Formats a clean, readable Windows pairing banner
- */
+/** Formats the visible Windows console instructions for first-time pairing. */
 export function formatPairingBanner({ pcName, hostIp, pairingCode, expiresAt, terminalQr }) {
+  const code = String(pairingCode || '').trim().toUpperCase();
   const expSeconds = Math.max(0, Math.round((expiresAt - Date.now()) / 1000));
   const expMinutes = Math.floor(expSeconds / 60);
   const expRemSec = expSeconds % 60;
@@ -60,14 +50,16 @@ export function formatPairingBanner({ pcName, hostIp, pairingCode, expiresAt, te
     ` LAN IP        : ${hostIp}`,
     ` Status        : READY FOR PAIRING (Online)`,
     '--------------------------------------------------------------------------------',
-    ` >>> PAIRING CODE : [  ${pairingCode}  ] <<<`,
-    ` Code Expires In  : ${timeStr} (Auto-invalidates on use or expiry)`,
+    ' ENTER THIS 8-CHARACTER CODE IN THE YOUR PC PHONE APP:',
+    ` >>> PAIRING CODE : [  ${code || 'NOT AVAILABLE'}  ] <<<`,
+    ` Code Expires In  : ${timeStr} (single-use; auto-invalidates on expiry)`,
     '--------------------------------------------------------------------------------',
-    ' Scan this QR code with Your PC Android App to pair instantly:',
+    ' On your phone: open Your PC > Pair PC, then enter the code above.',
+    ' Or scan this QR code with the Your PC Android app:',
     '',
-    terminalQr,
+    terminalQr || '[QR code unavailable; enter the eight-character code above.]',
     '',
-    ' No Internet access required. Both devices must be on the same Wi-Fi / LAN.',
+    ' No Internet access required. Both devices must be on the same trusted Wi-Fi / LAN.',
     '================================================================================'
   ].join('\n');
 }

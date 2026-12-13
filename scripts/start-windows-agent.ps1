@@ -22,12 +22,7 @@ function Write-StartupLog([string]$Path, [string]$Message) {
 
 function Get-AgentProcess {
   Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object {
-      $_.CommandLine -and (
-        $_.CommandLine.Contains($Entry) -or
-        $_.CommandLine -match '--env-file=\.\.\/\.\.\/\.env\s+"?src/index\.js"?'
-      )
-    } |
+    Where-Object { $_.CommandLine -and ($_.CommandLine.Contains($Entry) -or $_.CommandLine.Contains('--yourpc-agent')) } |
     Select-Object -First 1
 }
 
@@ -74,7 +69,8 @@ try {
     exit 0
   }
 
-  $process = Start-Process -FilePath $Node -ArgumentList '--env-file=../../.env "src/index.js"' -WorkingDirectory $AgentDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $Root 'logs\windows-agent.stdout.log') -RedirectStandardError (Join-Path $Root 'logs\windows-agent.stderr.log') -PassThru
+  $agentArgs = '--env-file="' + (Join-Path $Root '.env') + '" "' + $Entry + '" --yourpc-agent'
+  $process = Start-Process -FilePath $Node -ArgumentList $agentArgs -WorkingDirectory $AgentDir -WindowStyle Normal -PassThru
 
   # Confirm the child process appears before releasing the startup lock.
   $confirmDeadline = (Get-Date).AddSeconds(10)

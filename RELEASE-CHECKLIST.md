@@ -128,3 +128,33 @@
 - [x] `YourPC-Win10-Test` VM registered with a 32 GB dynamically allocated VDI on F:, 3 GB RAM, 2 virtual CPUs, and VirtualBox host-only networking (`<LOCAL_LAN_IP>/24`). Clipboard and drag-and-drop are disabled; no bridged adapter or internet-facing guest interface is configured.
 - [ ] Guest OS installation pending: Microsoft Evaluation Center requires the Windows 10 Enterprise 90-day evaluation ISO download/registration. The official Microsoft download page has been opened in the host browser. Once the ISO is downloaded, verify its SHA-256 against Microsoft's published hash before attaching it and installing the guest.
 - [ ] Run Your PC host/guest pairing, agent telemetry, file isolation, process controls, and power-action tests inside the isolated VM before publication.
+
+
+## Current public-preview readiness — 14 December 2026
+
+### Completed in the sanitized public-source worktree
+- [x] Windows Agent pairing banner now explicitly says `ENTER THIS 8-CHARACTER CODE IN THE YOUR PC PHONE APP` and instructs the user to open Your PC → Pair PC.
+- [x] `start-all.ps1` launches a newly started Windows Agent in a visible console; `-RestartAgent` targets only the detected Your PC agent process when its existing console is hidden.
+- [x] Automatic agent startup script now requests a normal visible console instead of hiding and redirecting the pairing banner.
+- [x] Added an automated pairing-display test covering the exact eight-character instruction and code presentation.
+- [x] Root automated test suite: **56 passed, 0 failed**.
+- [x] `npm audit --audit-level=moderate`: **0 vulnerabilities**.
+- [x] Gitleaks scan of the remote `origin/main` history: **0 findings** after documenting two reviewed false positives (a non-secret `.env.example` placeholder and the public PBKDF2 algorithm label).
+- [x] Gitleaks scan of current source/documentation worktree (excluding ignored local build/security-tool storage): **0 findings**.
+- [x] Removed the pulled copy of the owner's installed phone APK from the build workspace; the installed phone app was not changed.
+- [x] Added global APK/AAB ignore rules and changed `.env.example` secret values to empty placeholders.
+- [x] Rewrote `INSTALLATION.md` with the new-user Windows/Android setup, pairing, troubleshooting and security restrictions.
+
+### Still required before calling this a stable production release
+- [ ] Create and protect a dedicated Android release-signing key; build a non-debuggable, release-signed APK and verify its signature. The existing NOTE 23 installation is debug-signed; a new release key will not update that installation in place.
+- [ ] Verify the release APK on a clean physical Android installation. Do not uninstall the owner's existing NOTE 23 app as part of this task.
+- [ ] Verify live LAN discovery, first TLS trust, phone pairing and PC control on a second clean user/device.
+- [ ] Verify Windows Firewall rules on a trusted Private network; do not broaden firewall access or expose ports to the public internet.
+- [ ] Complete independent penetration testing and a production-mode deployment review.
+- [ ] Verify a real password-reset email end to end if email recovery is to be advertised as available; otherwise leave it documented as optional/unconfigured.
+
+### Publication policy
+- The GitHub `main` branch being prepared is the sanitized one-commit baseline; the old local development branches and stash are not to be pushed.
+- Publish the repository as an **early-access / local-network preview**, not as a claim of production security or worldwide internet readiness.
+- Keep any debug APK clearly labeled as a test-only preview. A stable public APK must be release-signed and non-debuggable.
+- Never publish `.env`, device credentials, local databases, logs, certificates, release keystores, signing properties, or owner-specific verification evidence.
