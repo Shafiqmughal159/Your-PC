@@ -1,0 +1,10 @@
+{
+  "name": "@your-pc/web",
+  "version": "1.0.0",
+  "description": "Production responsive web dashboard for Your PC",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

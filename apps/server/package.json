@@ -1,0 +1,16 @@
+{
+  "name": "@your-pc/server",
+  "version": "1.0.0",
+  "description": "Backend API, authentication service, and WebSocket relay for Your PC",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=../../.env src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@your-pc/protocol": "file:../../packages/protocol",
+    "@your-pc/security": "file:../../packages/security",
+    "ws": "^8.23.1"
+  }
+}

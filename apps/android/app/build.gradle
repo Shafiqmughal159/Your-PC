@@ -1,0 +1,67 @@
+plugins { id 'com.android.application' }
+
+def signingPropertiesPath = System.getenv('YOURPC_SIGNING_PROPERTIES')
+def signingProperties = new Properties()
+def releaseSigningConfigured = false
+
+if (signingPropertiesPath) {
+    def signingPropertiesFile = new File(signingPropertiesPath)
+    if (!signingPropertiesFile.isFile()) {
+        throw new GradleException("YOURPC_SIGNING_PROPERTIES does not point to a readable file")
+    }
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+    def requiredSigningFields = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+    def missingSigningFields = requiredSigningFields.findAll { !signingProperties.getProperty(it)?.trim() }
+    if (!missingSigningFields.isEmpty()) {
+        throw new GradleException("Android release signing properties are incomplete: " + missingSigningFields.join(', '))
+    }
+    releaseSigningConfigured = true
+}
+
+android {
+    namespace 'com.yourpc.mobile'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.yourpc.mobile'
+        minSdk 26
+        targetSdk 34
+        versionCode 3
+        versionName '1.1.1'
+    }
+    signingConfigs {
+        release {
+            if (releaseSigningConfigured) {
+                storeFile file(signingProperties.getProperty('storeFile'))
+                storePassword signingProperties.getProperty('storePassword')
+                keyAlias signingProperties.getProperty('keyAlias')
+                keyPassword signingProperties.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}
+
+tasks.configureEach { task ->
+    if (task.name.toLowerCase().contains('release')) {
+        task.doFirst {
+            if (!releaseSigningConfigured) {
+                throw new GradleException('A signed release is required. Set YOURPC_SIGNING_PROPERTIES to a private signing properties file; refusing to create an unsigned release.')
+            }
+        }
+    }
+}

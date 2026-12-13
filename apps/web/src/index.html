@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Your PC - Remote Management Dashboard</title>
+  <meta name="theme-color" content="#172554">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=browser-control-20261208-2">
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="logo-badge">PC</div>
+        <h1>Your PC</h1>
+        <p class="subtitle">Secure Open-Source Remote PC Management</p>
+      </div>
+
+      <div class="tab-controls">
+        <button id="tabLogin" class="tab-btn active" type="button">Sign In</button>
+        <button id="tabRegister" class="tab-btn" type="button">Register</button>
+        <button id="tabForgot" class="tab-btn" type="button">Forgot</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm">
+        <div class="input-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" required autocomplete="username" placeholder="user@example.com">
+        </div>
+        <div class="input-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password">
+        </div>
+        <label class="remember-me-row" for="rememberMe"><input type="checkbox" id="rememberMe"><span>Remember me on this device</span></label>
+        <button type="submit" class="primary-btn">Sign In to Your PC</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="input-group">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" required placeholder="user@example.com">
+        </div>
+        <div class="input-group">
+          <label for="regPassword">Password (12-128 characters)</label>
+          <input type="password" id="regPassword" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Use a strong passphrase">
+        </div>
+        <button type="submit" class="primary-btn">Create Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgotForm" class="hidden">
+        <div class="input-group">
+          <label for="forgotEmail">Account Email</label>
+          <input type="email" id="forgotEmail" required placeholder="user@example.com">
+        </div>
+        <button type="submit" class="primary-btn">Send Recovery Instructions</button>
+      </form>
+
+      <div id="authMsg" class="status-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="app-layout hidden">
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="sidebar-brand">
+        <span class="logo-icon">PC</span>
+        <span class="brand-name">Your PC</span>
+        <button id="btnCloseSidebar" class="sidebar-close-btn" type="button" aria-label="Close navigation menu">&times;</button>
+      </div>
+
+      <div class="device-selector-box">
+        <label for="pcSelector">ACTIVE PC</label>
+        <select id="pcSelector">
+          <option value="">Select Connected PC...</option>
+        </select>
+        <div class="device-actions">
+          <button id="btnPairNew" class="secondary-btn-sm" type="button">+ Pair New PC</button>
+          <button id="btnRevokeDevice" class="danger-btn-sm" type="button">Revoke</button>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="#overview" data-section="overview" class="nav-item active">Overview</a>
+        <a href="#monitoring" data-section="monitoring" class="nav-item">System Health</a>
+        <a href="#input" data-section="input" class="nav-item">Mouse & Keys</a>
+        <a href="#terminal" data-section="terminal" class="nav-item">CMD & PowerShell</a>
+        <a href="#tasks" data-section="tasks" class="nav-item">Task Manager</a>
+        <a href="#files" data-section="files" class="nav-item">File Manager</a>
+        <a href="#browser" data-section="browser" class="nav-item">Browser Control</a>
+        <a href="#assistant" data-section="assistant" class="nav-item">AI Assistant</a>
+        <a href="#power" data-section="power" class="nav-item">Power Options</a>
+        <a href="#doctor" data-section="doctor" class="nav-item">Connection Doctor</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span id="userBadge" class="user-email"></span>
+        <button id="btnLogout" class="logout-btn" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="content-header">
+        <div class="header-left">
+          <button id="btnToggleSidebar" class="menu-toggle-btn" type="button" aria-label="Toggle navigation menu" aria-controls="appSidebar" aria-expanded="false"><span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+          <h2 id="viewTitle">Overview</h2>
+          <span id="connBadge" class="badge badge-offline">Offline</span>
+        </div>
+        <div class="header-right">
+          <span id="targetPcName" class="active-pc-label">No PC Selected</span>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- 1. OVERVIEW SECTION -->
+        <section id="sec-overview" class="view-section">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-title">CPU Utilization</span>
+              <div class="metric-val" id="valCpu">0%</div>
+              <div class="metric-sub" id="subCpu">-- Cores</div>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">RAM Memory</span>
+              <div class="metric-val" id="valRam">0%</div>
+              <div class="metric-sub" id="subRam">-- / -- GB</div>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">Primary Storage</span>
+              <div class="metric-val" id="valDisk">0%</div>
+              <div class="metric-sub" id="subDisk">-- GB Free</div>
+            </div>
+            <div class="metric-card">
+              <span class="metric-title">Battery Status</span>
+              <div class="metric-val" id="valBat">100%</div>
+              <div class="metric-sub" id="subBat">AC Power</div>
+            </div>
+          </div>
+
+          <div class="quick-launch-panel">
+            <h3>Quick Launch Operations</h3>
+            <div class="quick-grid">
+              <button id="launchCalc" class="tool-btn" type="button">Calculator</button>
+              <button id="launchTaskmgr" class="tool-btn" type="button">Task Manager</button>
+              <button id="launchChrome" class="tool-btn" type="button">Google Chrome</button>
+              <button id="launchNotepad" class="tool-btn" type="button">Notepad</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SYSTEM HEALTH -->
+        <section id="sec-monitoring" class="view-section hidden">
+          <div class="card">
+            <h3>Real-Time System Details</h3>
+            <pre id="systemDetailsBox" class="code-box">Waiting for telemetry...</pre>
+          </div>
+        </section>
+
+        <!-- 3. MOUSE & KEYBOARD -->
+        <section id="sec-input" class="view-section hidden">
+          <div class="input-controls-layout">
+            <div class="trackpad-box" id="virtualTrackpad">
+              <div class="trackpad-hint">Touch or Drag here to control PC Mouse</div>
+            </div>
+            <div class="mouse-actions">
+              <button id="btnClickLeft" class="primary-btn" type="button">Left Click</button>
+              <button id="btnClickRight" class="secondary-btn" type="button">Right Click</button>
+              <button id="btnClickDouble" class="secondary-btn" type="button">Double Click</button>
+              <button id="btnScrollDown" class="secondary-btn" type="button">Scroll Down</button>
+              <button id="btnScrollUp" class="secondary-btn" type="button">Scroll Up</button>
+            </div>
+            <div class="keyboard-box">
+              <h4>Remote Keyboard Input</h4>
+              <div class="inline-input">
+                <input type="text" id="typeTextInput" placeholder="Type text to send directly to PC...">
+                <button id="btnSendText" class="primary-btn" type="button">Send Text</button>
+              </div>
+              <div class="key-buttons" id="keyButtons">
+                <button data-key="ENTER" type="button">Enter</button>
+                <button data-key="BACKSPACE" type="button">Backspace</button>
+                <button data-key="TAB" type="button">Tab</button>
+                <button data-key="ESCAPE" type="button">Esc</button>
+                <button data-key="SPACE" type="button">Space</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TERMINAL (CMD & PowerShell) -->
+        <section id="sec-terminal" class="view-section hidden">
+          <div class="terminal-shell">
+            <div class="shell-header">
+              <div class="shell-tabs">
+                <button class="shell-tab active" id="tabCmd" type="button">Command Prompt (CMD)</button>
+                <button class="shell-tab" id="tabPs" type="button">PowerShell</button>
+              </div>
+            </div>
+            <div class="shell-output" id="terminalOutput">Microsoft Windows [Version 10/11]
+Your PC Authenticated Terminal Session Ready.</div>
+            <form class="shell-input-row" id="shellForm">
+              <span class="shell-prompt">&gt;</span>
+              <input type="text" id="shellInput" placeholder="Enter command..." autocomplete="off">
+              <button type="submit" class="primary-btn">Execute</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. TASK MANAGER -->
+        <section id="sec-tasks" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Running Windows Processes</h3>
+              <button id="btnRefreshTasks" class="secondary-btn-sm" type="button">Refresh</button>
+            </div>
+            <p id="taskStatus" role="status" aria-live="polite">Open Task Manager to load running processes.</p>
+            <p class="task-help">End PID stops one selected process. Close App closes all windows and background processes for that application. Critical Windows and Your PC service processes are protected.</p>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>Process Name</th>
+                  <th>CPU Time (s)</th>
+                  <th>RAM (MB)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="processTableBody">
+                <tr class="task-empty-row"><td colspan="5">Loading running processes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. FILE MANAGER -->
+        <section id="sec-files" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Remote File Explorer</h3>
+              <div class="path-bar">
+                <input type="text" id="filePathInput" placeholder="PC drives and private workspace" autocomplete="off">
+                <button id="btnParentDir" class="secondary-btn-sm" type="button">Up</button>
+                <button id="btnLoadDir" class="primary-btn-sm" type="button">Go</button>
+              </div>
+            </div>
+            <p id="fileStatus" role="status" aria-live="polite">Browse your private workspace, permitted user folders, and explicitly shared folders. Unshared drives and system folders remain blocked.</p>
+            <div class="file-actions">
+              <button id="btnNewFolder" class="secondary-btn-sm" type="button">New Folder</button>
+              <button id="btnUploadFile" class="primary-btn-sm" type="button">Upload File (4 MB max)</button>
+              <input id="fileUploadInput" type="file" hidden>
+            </div>
+            <ul id="fileList" class="file-list"></ul>
+            <div class="card" id="filePreviewPanel" hidden>
+              <h4 id="filePreviewTitle">File preview</h4>
+              <pre id="filePreview" class="code-box"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. BROWSER CONTROL -->
+        <section id="sec-browser" class="view-section hidden">
+          <div class="card">
+            <h3>Google Chrome Management</h3>
+            <div class="browser-actions">
+              <button id="btnLaunchChrome" class="primary-btn" type="button">Launch Chrome</button>
+              <button id="btnCloseChrome" class="danger-btn" type="button">Close Chrome</button>
+              <button id="btnRefreshBrowser" class="secondary-btn" type="button">Refresh Windows</button>
+            </div>
+            <p id="browserInfo" class="browser-info" role="status" aria-live="polite">Refresh to view Chrome windows.</p>
+            <div class="youtube-control-panel" aria-label="Current YouTube video controls">
+              <h4>Current YouTube Video</h4>
+              <p class="muted">Controls the video in the active YouTube tab in Google Chrome.</p>
+              <div class="youtube-control-buttons">
+                <button id="btnYoutubePrevious" class="secondary-btn" type="button">⏮ Previous</button>
+                <button id="btnYoutubePlay" class="primary-btn" type="button">▶ Play / Pause</button>
+                <button id="btnYoutubeNext" class="secondary-btn" type="button">Next ⏭</button>
+                <button id="btnYoutubeRewind" class="secondary-btn" type="button">↶ Back 10s</button>
+                <button id="btnYoutubeForward" class="secondary-btn" type="button">Forward 10s ↷</button>
+                <button id="btnYoutubeMute" class="secondary-btn" type="button">Mute / Unmute</button>
+                <button id="btnYoutubeVolumeDown" class="secondary-btn" type="button">Volume −</button>
+                <button id="btnYoutubeVolumeUp" class="secondary-btn" type="button">Volume +</button>
+                <button id="btnYoutubeFullscreen" class="secondary-btn" type="button">Fullscreen</button>
+              </div>
+              <p class="muted">Playback is a toggle because this keyboard-based control cannot read the player's current play state. Focus the YouTube player in Chrome first.</p>
+              <p id="youtubeControlStatus" class="browser-info" role="status" aria-live="polite">Ready. Open a YouTube video in Chrome first.</p>
+            </div>
+            <div class="browser-navigation-panel">
+              <h4>Chrome Navigation & Tabs</h4>
+              <div class="browser-actions">
+                <button id="btnBrowserBack" class="secondary-btn" type="button">Back</button>
+                <button id="btnBrowserForward" class="secondary-btn" type="button">Forward</button>
+                <button id="btnBrowserRefresh" class="secondary-btn" type="button">Refresh</button>
+                <button id="btnBrowserStop" class="secondary-btn" type="button">Stop Loading</button>
+              </div>
+              <div class="browser-actions">
+                <button id="btnBrowserNewTab" class="secondary-btn" type="button">New Tab</button>
+                <button id="btnBrowserNextTab" class="secondary-btn" type="button">Next Tab</button>
+                <button id="btnBrowserPreviousTab" class="secondary-btn" type="button">Previous Tab</button>
+                <button id="btnBrowserReopenTab" class="secondary-btn" type="button">Reopen Closed Tab</button>
+                <button id="btnBrowserCloseTab" class="danger-btn" type="button">Close Current Tab</button>
+              </div>
+              <form id="browserAddressForm" class="browser-address-form">
+                <input id="browserAddressInput" type="text" maxlength="2048" autocomplete="url" placeholder="Enter a website address, e.g. youtube.com" aria-label="Website address">
+                <button class="primary-btn" type="submit">Go</button>
+              </form>
+              <p id="browserNavigationStatus" class="browser-info" role="status" aria-live="polite">Navigation controls act on the active Chrome window.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI ASSISTANT -->
+        <section id="sec-assistant" class="view-section hidden">
+          <div class="card assistant-card">
+            <div class="card-header">
+              <div><h3>Your PC AI Assistant</h3><p class="muted">Chat by typing or voice. Control your paired Windows PC and open web searches.</p></div>
+              <span class="badge badge-online">Local AI</span>
+            </div>
+            <div class="browser-actions assistant-video-controls" aria-label="YouTube video controls">
+              <button id="assistantPrevVideo" class="secondary-btn" type="button">Previous Video</button>
+              <button id="assistantNextVideo" class="secondary-btn" type="button">Next Video</button>
+            </div>
+            <div id="assistantChat" class="assistant-chat" role="log" aria-live="polite">
+              <div class="assistant-message assistant-message-ai"><strong>Your PC Assistant</strong><p>Hi. I can open apps, search the web in Chrome, open websites, check PC status, and answer questions.</p></div>
+            </div>
+            <form id="assistantForm" class="assistant-composer">
+              <textarea id="assistantInput" rows="2" maxlength="1200" placeholder="Tell Your PC what to do… e.g. Open YouTube or search the web for Windows updates" required></textarea>
+              <div class="assistant-actions">
+                <button id="assistantVoiceBtn" class="secondary-btn" type="button" aria-label="Speak to Your PC Assistant">🎙 Voice</button>
+                <button id="assistantSendBtn" class="primary-btn" type="submit">Send</button>
+              </div>
+              <p id="assistantStatus" class="muted" role="status">Voice is transcribed by your device's speech-recognition service; PC actions run only on your paired Windows PC.</p>
+            </form>
+          </div>
+        </section>
+
+        <!-- 8. POWER CONTROLS -->
+        <section id="sec-power" class="view-section hidden">
+          <div class="card">
+            <h3>Windows Power Management</h3>
+            <p class="warning-text">Restart and Shutdown require explicit confirmation.</p>
+            <p id="powerStatus" role="status" aria-live="polite">Ready. Connect to your paired PC to use power controls.</p>
+            <div class="power-buttons">
+              <button id="btnLockPc" class="secondary-btn" type="button">Lock Workstation</button>
+              <button id="btnRestartPc" class="warning-btn" type="button">Restart PC</button>
+              <button id="btnShutdownPc" class="danger-btn" type="button">Shutdown PC</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. CONNECTION DOCTOR -->
+        <section id="sec-doctor" class="view-section hidden">
+          <div class="card">
+            <div class="card-header">
+              <h3>Connection Doctor - Diagnostics Engine</h3>
+              <button id="btnRunDoctor" class="primary-btn-sm" type="button">Run All Tests</button>
+            </div>
+            <p>Connection Doctor verifies end-to-end connectivity, permissions, and service status.</p>
+            <div id="doctorResults" class="doctor-list">
+              <p>Click "Run All Tests" to initiate comprehensive system diagnostics.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pair Modal -->
+  <div id="pairModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Pair New Windows PC</h3>
+      <p>Enter the 8-character code shown on your Windows PC Agent screen. It expires after five minutes:</p>
+      <input type="text" id="pairCodeInput" maxlength="8" minlength="8" autocomplete="one-time-code" placeholder="ABCDEFGH" class="pair-code-input">
+      <div class="modal-actions">
+        <button id="btnCancelPair" class="secondary-btn" type="button">Cancel</button>
+        <button id="btnSubmitPair" class="primary-btn" type="button">Verify &amp; Pair</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js?v=file-explorer-20261208-2"></script>
+</body>
+</html>

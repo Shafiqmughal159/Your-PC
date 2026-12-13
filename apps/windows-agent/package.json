@@ -1,0 +1,16 @@
+{
+  "name": "@your-pc/windows-agent",
+  "version": "1.0.0",
+  "description": "Windows remote-control and telemetry agent for Your PC",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=../../.env src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@your-pc/protocol": "file:../../packages/protocol",
+    "@your-pc/security": "file:../../packages/security",
+    "ws": "^8.18.0"
+  }
+}

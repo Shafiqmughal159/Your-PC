@@ -1,0 +1,11 @@
+{
+  "name": "@your-pc/protocol",
+  "version": "1.0.0",
+  "description": "Standard type schemas and message contracts for Your PC",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node scripts/bundle.js"
+  }
+}

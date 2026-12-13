@@ -1,0 +1,11 @@
+{
+  "name": "@your-pc/android",
+  "version": "1.0.0",
+  "description": "Native Android WebView client for Your PC",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "build": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../../scripts/build-android.ps1",
+    "build:release": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../../scripts/build-android-release.ps1"
+  }
+}

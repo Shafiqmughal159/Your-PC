@@ -1,0 +1,34 @@
+{
+    "name":  "your-pc",
+    "version":  "1.0.0",
+    "private":  true,
+    "description":  "Secure, cross-platform PC remote management system",
+    "type":  "module",
+    "workspaces":  [
+                       "packages/*",
+                       "apps/*"
+                   ],
+    "scripts":  {
+                    "build":  "npm run build --workspace=@your-pc/protocol \u0026\u0026 npm run build --workspace=@your-pc/security",
+                    "test":  "node --test tests/*.test.js",
+                    "start:server":  "npm --workspace=apps/server run start",
+                    "start:agent":  "npm --workspace=apps/windows-agent run start",
+                    "start:web":  "npm --workspace=apps/web run dev",
+                    "build:android":  "npm --workspace=@your-pc/android run build",
+                    "build:android:release":  "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-android-release.ps1",
+                    "pretest":  "npm run build"
+                },
+    "keywords":  [
+                     "remote-desktop",
+                     "remote-management",
+                     "windows-control",
+                     "android",
+                     "pc-controller"
+                 ],
+    "author":  "Your PC Contributors",
+    "license":  "MIT",
+    "dependencies":  {
+                         "qrcode":  "^1.5.4",
+                         "selfsigned":  "^5.5.0"
+                     }
+}
