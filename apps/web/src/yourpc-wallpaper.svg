@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 853" width="480" height="853">
+<defs>
+ <linearGradient id="base" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020817"/><stop offset=".52" stop-color="#061936"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00d9ff" stop-opacity=".05"/><stop offset=".45" stop-color="#087bff" stop-opacity=".55"/><stop offset="1" stop-color="#00d9ff" stop-opacity=".08"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#00cfff" stop-opacity=".22"/><stop offset="1" stop-color="#00cfff" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="480" height="853" fill="url(#base)"/>
+<ellipse cx="48" cy="190" rx="190" ry="250" fill="url(#glow)"/>
+<ellipse cx="438" cy="650" rx="210" ry="220" fill="url(#glow)"/>
+<g fill="none" stroke="#087bff" stroke-width="1.2" opacity=".48">
+ <path d="M0 90H55V40H95V0M0 128H32V72H76V0M480 100H435V45H390V0M480 150H452V110H415V72"/>
+ <path d="M0 700H42V760H95V853M0 744H25V790H70V853M480 680H438V735H390V790H350V853"/>
+ <path d="M0 250H42V220H84V190H130M480 260H438V230H400V200H350"/>
+ <path d="M0 600H38V630H76V660H120M480 580H440V610H402V640H360"/>
+</g>
+<g fill="#00d9ff" opacity=".9">
+ <circle cx="55" cy="40" r="3"/><circle cx="95" cy="0" r="3"/><circle cx="76" cy="72" r="3"/>
+ <circle cx="390" cy="0" r="3"/><circle cx="415" cy="72" r="3"/><circle cx="42" cy="220" r="3"/>
+ <circle cx="438" cy="230" r="3"/><circle cx="95" cy="853" r="3"/><circle cx="350" cy="853" r="3"/>
+ <circle cx="76" cy="660" r="3"/><circle cx="402" cy="640" r="3"/>
+</g>
+<g fill="#0b3c75" opacity=".42">
+ <path d="M18 170h8v8h-8zm18 0h8v8h-8zm18 0h8v8h-8zm-18 18h8v8h-8zm18 0h8v8h-8zm18 0h8v8h-8z"/>
+ <path d="M402 300h8v8h-8zm18 0h8v8h-8zm18 0h8v8h-8zm-18 18h8v8h-8zm18 18h8v8h-8z"/>
+ <path d="M40 760h8v8h-8zm18 0h8v8h-8zm18 0h8v8h-8zm-18 18h8v8h-8z"/>
+</g>
+<path d="M-30 570C90 500 155 570 245 620S405 690 520 610V720C390 800 300 720 210 690S55 640-30 720Z" fill="url(#wave)" opacity=".75"/>
+<path d="M-20 590C95 530 160 595 250 642S410 700 510 645" fill="none" stroke="#00cfff" stroke-width="2" opacity=".7"/>
+<path d="M-20 612C95 552 160 617 250 664S410 722 510 667" fill="none" stroke="#087bff" stroke-width="1.5" opacity=".8"/>
+<path d="M-20 632C95 572 160 637 250 684S410 742 510 687" fill="none" stroke="#00cfff" stroke-width="1" opacity=".45"/>
+<path d="M-30 90C75 35 135 55 210 15" fill="none" stroke="#00cfff" stroke-width="2" opacity=".4"/>
+<path d="M300 845C370 780 425 800 510 730" fill="none" stroke="#087bff" stroke-width="2" opacity=".4"/>
+</svg>
