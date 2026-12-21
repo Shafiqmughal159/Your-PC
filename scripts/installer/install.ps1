@@ -86,9 +86,13 @@ if ($Action -eq 'install') {
 
     # Trust the local server certificate explicitly for the agent WSS connection.
     # This preserves TLS verification; it does not disable certificate validation.
-    $serverCertPath = Join-Path $SourceDir 'apps\server\certs\tls.crt'
-    if ($RelayUrl -match '^wss://(localhost|127\.0\.0\.1)(:|$)' -and -not (Test-Path -LiteralPath $serverCertPath -PathType Leaf)) {
-        throw 'The local server TLS certificate is missing. Start Your PC server once, then run the agent installer again.'
+    $sourceServerCertPath = Join-Path $SourceDir 'apps\server\certs\tls.crt'
+    $serverCertPath = Join-Path $InstallDir 'config\server-tls.crt'
+    if ($RelayUrl -match '^wss://(localhost|127\.0\.0\.1)(:|$)') {
+        if (-not (Test-Path -LiteralPath $sourceServerCertPath -PathType Leaf)) {
+            throw 'The local server TLS certificate is missing. Start Your PC server once, then run the agent installer again.'
+        }
+        Copy-Item -LiteralPath $sourceServerCertPath -Destination $serverCertPath -Force
     }
 
     # Generate configuration with strict Windows ACLs
@@ -120,18 +124,19 @@ NODE_ENV=production
         Set-Acl $agentEnvPath $acl
         Write-Success "Applied restricted Windows ACLs to agent configuration."
     } catch {
-        Write-Step "Note on ACL configuration: $($_.Exception.Message)"
+        throw "Could not secure the Your PC agent configuration file ACL. Installation stopped to protect the bootstrap credential. $($_.Exception.Message)"
     }
 
     # Configure Windows Firewall for Private Network Profile only
     if ($isAdmin) {
         Write-Step "Configuring Windows Firewall rules for Private Network profile..."
         try {
-            # Expose only encrypted dashboard and relay ports to the Private network.
-            # Plain HTTP/WS development port 4000 is loopback-only; HTTP dashboard 3300 is not opened.
+            # Replace prior rules with the least-privilege encrypted LAN rules.
+            netsh advfirewall firewall delete rule name="Your PC - Web Dashboard" | Out-Null
+            netsh advfirewall firewall delete rule name="Your PC - API Relay" | Out-Null
+            netsh advfirewall firewall delete rule name="Your PC - Local Discovery" | Out-Null
             netsh advfirewall firewall add rule name="Your PC - Web Dashboard" dir=in action=allow protocol=TCP localport=3301 profile=private | Out-Null
             netsh advfirewall firewall add rule name="Your PC - API Relay" dir=in action=allow protocol=TCP localport=4443 profile=private | Out-Null
-            # UDP Local Discovery (UDP 4011)
             netsh advfirewall firewall add rule name="Your PC - Local Discovery" dir=in action=allow protocol=UDP localport=4011 profile=private | Out-Null
             Write-Success "Windows Firewall configured for Private network profile (TCP 3301, 4443; UDP 4011)."
         } catch {
