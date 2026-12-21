@@ -1,9 +1,8 @@
-# Your PC â€” Local-Network-First PC Remote Management
+# Your PC — Windows Agent + Android Controller
 
-**Your PC** is an open-source, local-network-first Windows remote management platform that allows users to securely monitor and control their Windows 10/11 computers from an Android smartphone or web browser on the same Wi-Fi / Local Area Network without needing internet access or third-party cloud relays.
+**Your PC** connects two companion applications: a Windows Agent installed on the computer you want to manage, and an Android app installed on your phone. The Windows Agent runs on the PC; the phone app pairs with it using the current eight-character code and connects over the same trusted Wi-Fi network. The phone can then use the PC's permitted controls, including status, input, applications and per-user file access. Your personal files remain on the PC; the GitHub repository contains the software source and release packages, not your private files.
 
-Future Internet / Worldwide cloud infrastructure code is preserved for upcoming releases.
-
+**Current release scope:** local-network-first. The PC and phone must be on the same trusted private network. Public-internet relay and worldwide remote access are not enabled in this release.
 ## Current Components
 
 - `apps/server`: Node.js HTTP API, offline account authentication, device pairing, and WebSocket relay with dynamic LAN IP detection.
