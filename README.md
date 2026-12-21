@@ -2,8 +2,7 @@
 
 **Your PC** connects two companion applications: a Windows Agent installed on the computer you want to manage, and an Android app installed on your phone. The Windows Agent runs on the PC; the phone app pairs with it using the current eight-character code and connects over the same trusted Wi-Fi network. The phone can then use the PC's permitted controls, including status, input, applications and per-user file access. Your personal files remain on the PC; the GitHub repository contains the software source and release packages, not your private files.
 
-**Current release scope:** local-network-first. The PC and phone must be on the same trusted private network. Public-internet relay and worldwide remote access are not enabled in this release.
-## Current Components
+**Current release scope:** local-network-first. The PC and phone must be on the same trusted private network. Public-internet relay and worldwide remote access are not enabled in this release.`r`n`r`n## Current Components
 
 - `apps/server`: Node.js HTTP API, offline account authentication, device pairing, and WebSocket relay with dynamic LAN IP detection.
 - `apps/windows-agent`: Native Windows telemetry, mouse/keyboard simulation (`user32.dll`), Task Manager, and secure file operations.
