@@ -715,8 +715,10 @@ export async function startServer() {
   // Start HTTP server on PORT (default 4000)
   const allowInsecureHttp = process.env.NODE_ENV !== 'production' || process.env.ALLOW_INSECURE_HTTP === 'true';
   if (allowInsecureHttp) {
-    httpServer.listen(PORT, HOST, () => {
-      console.log(`[Your-PC Server] HTTP/WS Relay active at http://${HOST}:${PORT}`);
+    // The plaintext relay is only for the local Windows Agent during development.
+    // Never expose it to the LAN; Android and browser clients use the HTTPS/WSS listener.
+    httpServer.listen(PORT, '127.0.0.1', () => {
+      console.log(`[Your-PC Server] Development HTTP/WS Relay active at http://127.0.0.1:${PORT} (loopback only)`);
     });
   } else {
     console.log('[Security] HTTP/WS relay disabled in production; use HTTPS/WSS only.');

@@ -13,7 +13,7 @@ param(
     [string]$InstallDir = "$env:ProgramFiles\Your PC",
 
     [Parameter(Mandatory=$false)]
-    [string]$RelayUrl = "https://127.0.0.1:4443",
+    [string]$RelayUrl = "wss://127.0.0.1:4443",
 
     [Parameter(Mandatory=$false)]
     [string]$BootstrapSecret = ""
@@ -84,6 +84,13 @@ if ($Action -eq 'install') {
     }
     $bootstrapSecret = $BootstrapSecret
 
+    # Trust the local server certificate explicitly for the agent WSS connection.
+    # This preserves TLS verification; it does not disable certificate validation.
+    $serverCertPath = Join-Path $SourceDir 'apps\server\certs\tls.crt'
+    if ($RelayUrl -match '^wss://(localhost|127\.0\.0\.1)(:|$)' -and -not (Test-Path -LiteralPath $serverCertPath -PathType Leaf)) {
+        throw 'The local server TLS certificate is missing. Start Your PC server once, then run the agent installer again.'
+    }
+
     # Generate configuration with strict Windows ACLs
     $configContent = @"
 # Your PC Agent Configuration
@@ -93,6 +100,9 @@ AGENT_BOOTSTRAP_SECRET=$bootstrapSecret
 YOURPC_STORAGE_ROOT=$env:USERPROFILE\.yourpc\workspaces
 NODE_ENV=production
 "@
+    if (Test-Path -LiteralPath $serverCertPath -PathType Leaf) {
+        $configContent += "`r`nNODE_EXTRA_CA_CERTS=`"$serverCertPath`""
+    }
     $agentEnvPath = "$InstallDir\config\agent.env"
     Set-Content -Path $agentEnvPath -Value $configContent -Encoding utf8
 
@@ -117,18 +127,18 @@ NODE_ENV=production
     if ($isAdmin) {
         Write-Step "Configuring Windows Firewall rules for Private Network profile..."
         try {
-            # Web dashboard HTTP compatibility (TCP 3300) and HTTPS (TCP 3301)
-            netsh advfirewall firewall add rule name="Your PC - Web Dashboard" dir=in action=allow protocol=TCP localport=3300,3301 profile=private | Out-Null
-            # API / Relay WebSocket (TCP 4000 & 4443)
-            netsh advfirewall firewall add rule name="Your PC - API Relay" dir=in action=allow protocol=TCP localport=4000,4443 profile=private | Out-Null
+            # Expose only encrypted dashboard and relay ports to the Private network.
+            # Plain HTTP/WS development port 4000 is loopback-only; HTTP dashboard 3300 is not opened.
+            netsh advfirewall firewall add rule name="Your PC - Web Dashboard" dir=in action=allow protocol=TCP localport=3301 profile=private | Out-Null
+            netsh advfirewall firewall add rule name="Your PC - API Relay" dir=in action=allow protocol=TCP localport=4443 profile=private | Out-Null
             # UDP Local Discovery (UDP 4011)
             netsh advfirewall firewall add rule name="Your PC - Local Discovery" dir=in action=allow protocol=UDP localport=4011 profile=private | Out-Null
-            Write-Success "Windows Firewall configured for Private network profile (TCP 3300, 3301, 4000, 4443; UDP 4011)."
+            Write-Success "Windows Firewall configured for Private network profile (TCP 3301, 4443; UDP 4011)."
         } catch {
             Write-Step "Note: Firewall rules could not be set automatically: $($_.Exception.Message)"
         }
     } else {
-        Write-Step "Run as Administrator to automatically open ports 3300, 3301, 4000, 4443 (TCP) and 4011 (UDP) on Private networks."
+        Write-Step "Run as Administrator to open only encrypted ports 3301, 4443 (TCP) and local discovery 4011 (UDP) on Private networks."
     }
 
     # Generate Windows startup script

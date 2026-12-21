@@ -59,6 +59,8 @@
 
 5. Open `https://localhost:3301` on the PC. On Android, use the PC's LAN IP with `https://<LAN-IP>:3301`; approve the first TLS certificate prompt only after verifying the PC identity.
 
+For a standalone Windows Agent installation, start the server once first so it creates `apps/server/certs/tls.crt`, then run `powershell -ExecutionPolicy Bypass -File .\scripts\installer\install.ps1` from an elevated PowerShell window. The installer configures the agent to use verified local WSS (`wss://127.0.0.1:4443`) and adds the local server certificate as an additional trust anchor; it does not disable TLS verification. Its Private-network firewall rules expose only HTTPS ports 3301 and 4443 plus UDP discovery 4011. The development HTTP/WS relay on port 4000 is bound to loopback only.
+
 The Windows Agent opens a visible console window with the explicit instruction `ENTER THIS 8-CHARACTER CODE IN THE YOUR PC PHONE APP` and the current code. Enter that code in the phone app after sign-in. It expires after five minutes and is single-use. If the agent is already running but its console is hidden, rerun `powershell -ExecutionPolicy Bypass -File .\scripts\start-all.ps1 -RestartAgent`; this restarts only the detected Your PC agent process.
 
 The first agent enrollment uses `AGENT_BOOTSTRAP_SECRET`. After enrollment, the agent receives a unique device credential and stores it under the current Windows user's LocalAppData folder. The server stores only a hash of that credential. Do not delete the credential file unless you intend to re-enroll the agent.
