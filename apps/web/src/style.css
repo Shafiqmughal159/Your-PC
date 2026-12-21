@@ -1879,3 +1879,51 @@ body.sidebar-open {
   .browser-address-form input { flex-basis: 100%; }
   .browser-address-form button { width: 100%; }
 }
+
+/* Your PC branded wallpaper — decorative background, content remains foreground */
+body {
+  background: #020817 url('/yourpc-wallpaper.svg') center center / cover fixed no-repeat;
+}
+.auth-wrapper {
+  background:
+    linear-gradient(135deg, rgba(2, 8, 23, .70), rgba(3, 18, 42, .78)),
+    url('/yourpc-wallpaper.svg') center center / cover fixed no-repeat;
+}
+.auth-card {
+  background: rgba(9, 22, 43, .88);
+  border-color: rgba(35, 154, 230, .32);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.app-layout {
+  background:
+    linear-gradient(135deg, rgba(2, 8, 23, .58), rgba(3, 18, 42, .72)),
+    url('/yourpc-wallpaper.svg') center center / cover fixed no-repeat;
+}
+.sidebar {
+  background: rgba(8, 20, 39, .91);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.main-content {
+  background: transparent;
+}
+.content-header {
+  background: rgba(10, 25, 48, .86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.content-body {
+  background: rgba(2, 8, 23, .12);
+}
+.card, .metric-card, .quick-launch-panel, .keyboard-box {
+  background-color: rgba(12, 27, 49, .88);
+  border-color: rgba(47, 112, 168, .30);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+@media (max-width: 760px) {
+  body, .auth-wrapper, .app-layout {
+    background-attachment: scroll;
+  }
+}

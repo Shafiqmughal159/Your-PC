@@ -3,3 +3,8 @@
 80e06dfd086439395b121f2de8b0d4e5109203d1:.env.example:generic-api-key:10
 # The PBKDF2 algorithm label is a public algorithm identifier, not a secret.
 80e06dfd086439395b121f2de8b0d4e5109203d1:apps/server/src/index.js:generic-api-key:254
+# Reviewed Gitleaks false positives from pre-sanitization commits: JWT_SECRET values are example placeholders, and the passwordAlgorithm fallback is a public PBKDF2 algorithm identifier. No credential is present.
+9197959851f236d3558f9f8c42a5370f91e8bc5b:.env.example:generic-api-key:10
+9197959851f236d3558f9f8c42a5370f91e8bc5b:apps/server/src/index.js:generic-api-key:250
+4f9da20bacaf054e3dfa900d3c2d8fc76231eb93:.env.example:generic-api-key:8
+4f9da20bacaf054e3dfa900d3c2d8fc76231eb93:apps/server/src/index.js:generic-api-key:199

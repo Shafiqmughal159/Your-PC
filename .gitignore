@@ -78,3 +78,4 @@ release/
 # Never commit Android packages or bundles
 *.apk
 *.aab
+.gradle-home-rebuild/

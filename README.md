@@ -1,8 +1,8 @@
-# Your PC â€” Local-Network-First PC Remote Management
+# Your PC — Windows Agent + Android Controller
 
-**Your PC** is an open-source, local-network-first Windows remote management platform that allows users to securely monitor and control their Windows 10/11 computers from an Android smartphone or web browser on the same Wi-Fi / Local Area Network without needing internet access or third-party cloud relays.
+**Your PC** connects two companion applications: a Windows Agent installed on the computer you want to manage, and an Android app installed on your phone. The Windows Agent runs on the PC; the phone app pairs with it using the current eight-character code and connects over the same trusted Wi-Fi network. The phone can then use the PC's permitted controls, including status, input, applications and per-user file access. Your personal files remain on the PC; the GitHub repository contains the software source and release packages, not your private files.
 
-Future Internet / Worldwide cloud infrastructure code is preserved for upcoming releases.
+**Current release scope:** local-network-first. The PC and phone must be on the same trusted private network. Public-internet relay and worldwide remote access are not enabled in this release.
 
 ## Current Components
 
@@ -58,6 +58,8 @@ Future Internet / Worldwide cloud infrastructure code is preserved for upcoming 
    ```
 
 5. Open `https://localhost:3301` on the PC. On Android, use the PC's LAN IP with `https://<LAN-IP>:3301`; approve the first TLS certificate prompt only after verifying the PC identity.
+
+For a standalone Windows Agent installation, start the server once first so it creates `apps/server/certs/tls.crt`, then run `powershell -ExecutionPolicy Bypass -File .\scripts\installer\install.ps1` from an elevated PowerShell window. The installer configures the agent to use verified local WSS (`wss://127.0.0.1:4443`) and adds the local server certificate as an additional trust anchor; it does not disable TLS verification. Its Private-network firewall rules expose only HTTPS ports 3301 and 4443 plus UDP discovery 4011. The development HTTP/WS relay on port 4000 is bound to loopback only.
 
 The Windows Agent opens a visible console window with the explicit instruction `ENTER THIS 8-CHARACTER CODE IN THE YOUR PC PHONE APP` and the current code. Enter that code in the phone app after sign-in. It expires after five minutes and is single-use. If the agent is already running but its console is hidden, rerun `powershell -ExecutionPolicy Bypass -File .\scripts\start-all.ps1 -RestartAgent`; this restarts only the detected Your PC agent process.
 

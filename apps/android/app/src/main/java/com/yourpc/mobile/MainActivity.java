@@ -77,13 +77,13 @@ public final class MainActivity extends Activity {
     private void buildLayout() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(15, 23, 42));
+        root.setBackgroundResource(R.drawable.yourpc_wallpaper);
 
         // Top Navigation Bar
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(12), dp(4), dp(12), dp(4));
-        bar.setBackgroundColor(Color.rgb(23, 37, 84));
+        bar.setBackgroundColor(Color.argb(224, 7, 24, 52));
 
         TextView title = new TextView(this);
         title.setText("Your PC");
@@ -110,6 +110,8 @@ public final class MainActivity extends Activity {
         FrameLayout contentFrame = new FrameLayout(this);
 
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
