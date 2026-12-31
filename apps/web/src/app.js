@@ -107,6 +107,21 @@ function bindStaticEventListeners() {
     });
   });
 
+  // Dashboard actions and section shortcuts
+  document.getElementById('btnDashboardFind')?.addEventListener('click', loadDevices);
+  document.getElementById('btnDashboardPair')?.addEventListener('click', showPairModal);
+  document.getElementById('btnDashboardConnect')?.addEventListener('click', () => {
+    initWebsocket();
+    if (document.getElementById('pcSelector')?.value) onSelectDevice(document.getElementById('pcSelector').value);
+  });
+  document.querySelectorAll('[data-dashboard-nav]').forEach(button => {
+    button.addEventListener('click', () => {
+      const section = button.getAttribute('data-dashboard-nav');
+      const item = document.querySelector(`#navMenu .nav-item[data-section="${section}"]`);
+      if (section) navigate(section, item);
+    });
+  });
+
   // Quick launch
   document.getElementById('launchCalc')?.addEventListener('click', () => quickLaunch('calc'));
   document.getElementById('launchTaskmgr')?.addEventListener('click', () => quickLaunch('taskmgr'));
@@ -696,6 +711,16 @@ window.onNativeVoiceError = message => {
 // Telemetry Rendering
 function updateMetrics(metrics) {
   if (!metrics) return;
+  const cpuPercent = Math.max(0, Math.min(100, Number(metrics.cpu?.usagePercent) || 0));
+  const ramPercent = Math.max(0, Math.min(100, Number(metrics.memory?.usagePercent) || 0));
+  const cpuBar = document.getElementById('dashboardCpuBar');
+  const ramBar = document.getElementById('dashboardRamBar');
+  if (cpuBar) cpuBar.style.width = cpuPercent + '%';
+  if (ramBar) ramBar.style.width = ramPercent + '%';
+  const cpuRing = document.getElementById('dashboardCpuRing');
+  const ramRing = document.getElementById('dashboardRamRing');
+  if (cpuRing) cpuRing.textContent = cpuPercent + '%';
+  if (ramRing) ramRing.textContent = ramPercent + '%';
   document.getElementById('valCpu').textContent = (metrics.cpu?.usagePercent || 0) + '%';
   document.getElementById('subCpu').textContent = `${metrics.cpu?.cores || '--'} Cores`;
 
@@ -705,6 +730,19 @@ function updateMetrics(metrics) {
   document.getElementById('subRam').textContent = `${usedGb} / ${totalGb} GB`;
 
   if (metrics.disks && metrics.disks.length > 0) {
+    const disk = metrics.disks[0];
+    const diskPercent = Math.max(0, Math.min(100, Number(disk.usedPercent) || 0));
+    const diskBar = document.getElementById('dashboardDiskBar');
+    if (diskBar) diskBar.style.width = diskPercent + '%';
+    const diskName = document.getElementById('dashboardDiskName');
+    if (diskName) diskName.textContent = 'Local Disk (' + String(disk.drive || 'Primary') + ')';
+    const diskBadge = document.getElementById('dashboardDiskBadge');
+    if (diskBadge) {
+      diskBadge.textContent = diskPercent >= 90 ? 'Storage warning' : 'Healthy';
+      diskBadge.classList.toggle('is-warning', diskPercent >= 90);
+    }
+    const diskWarning = document.getElementById('dashboardDiskWarning');
+    if (diskWarning) diskWarning.textContent = diskPercent >= 90 ? '⚠ ' + diskPercent + '% used — free up disk space.' : diskPercent >= 80 ? 'Storage is getting low.' : 'Disk usage is within a normal range.';
     document.getElementById('valDisk').textContent = metrics.disks[0].usedPercent + '%';
     document.getElementById('subDisk').textContent = `${metrics.disks[0].freeGB} GB Free (${metrics.disks[0].drive})`;
   }
