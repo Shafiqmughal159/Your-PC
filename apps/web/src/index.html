@@ -116,46 +116,81 @@
           <h2 id="viewTitle">Overview</h2>
           <span id="connBadge" class="badge badge-offline">Offline</span>
         </div>
-        <div class="header-right">
+        <div class="header-right dashboard-actions">
           <span id="targetPcName" class="active-pc-label">No PC Selected</span>
+          <button id="btnDashboardFind" class="secondary-btn-sm" type="button">Find My PC</button>
+          <button id="btnDashboardPair" class="secondary-btn-sm" type="button">Pair PC</button>
+          <button id="btnDashboardConnect" class="primary-btn-sm" type="button">Connect</button>
         </div>
       </header>
 
       <div class="content-body">
         <!-- 1. OVERVIEW SECTION -->
-        <section id="sec-overview" class="view-section">
-          <div class="metrics-grid">
-            <div class="metric-card">
-              <span class="metric-title">CPU Utilization</span>
-              <div class="metric-val" id="valCpu">0%</div>
-              <div class="metric-sub" id="subCpu">-- Cores</div>
+        <section id="sec-overview" class="view-section dashboard-overview">
+          <div class="dashboard-identity card">
+            <div>
+              <span class="dashboard-eyebrow">SYSTEM IDENTITY &amp; CONNECTION</span>
+              <h3 id="dashboardPcName">No PC selected</h3>
+              <p id="dashboardPcMeta">Pair your Windows PC to see live system information.</p>
             </div>
-            <div class="metric-card">
-              <span class="metric-title">RAM Memory</span>
-              <div class="metric-val" id="valRam">0%</div>
-              <div class="metric-sub" id="subRam">-- / -- GB</div>
-            </div>
-            <div class="metric-card">
-              <span class="metric-title">Primary Storage</span>
-              <div class="metric-val" id="valDisk">0%</div>
-              <div class="metric-sub" id="subDisk">-- GB Free</div>
-            </div>
-            <div class="metric-card">
-              <span class="metric-title">Battery Status</span>
-              <div class="metric-val" id="valBat">100%</div>
-              <div class="metric-sub" id="subBat">AC Power</div>
-            </div>
+            <span id="dashboardStatus" class="dashboard-status is-offline">● Offline</span>
           </div>
 
-          <div class="quick-launch-panel">
-            <h3>Quick Launch Operations</h3>
-            <div class="quick-grid">
-              <button id="launchCalc" class="tool-btn" type="button">Calculator</button>
-              <button id="launchTaskmgr" class="tool-btn" type="button">Task Manager</button>
-              <button id="launchChrome" class="tool-btn" type="button">Google Chrome</button>
-              <button id="launchNotepad" class="tool-btn" type="button">Notepad</button>
-            </div>
+          <div class="dashboard-metrics-grid">
+            <article class="dashboard-stat card">
+              <div class="dashboard-stat-head"><span>▣ CPU LOAD</span><span id="dashboardCpuRing" class="dashboard-ring">0%</span></div>
+              <strong id="valCpu" class="dashboard-stat-value">0%</strong>
+              <p id="subCpu" class="dashboard-stat-sub">-- Cores</p>
+              <div class="dashboard-meter"><span id="dashboardCpuBar"></span></div>
+            </article>
+            <article class="dashboard-stat card">
+              <div class="dashboard-stat-head"><span>▤ MEMORY</span><span id="dashboardRamRing" class="dashboard-ring">0%</span></div>
+              <strong id="valRam" class="dashboard-stat-value">0%</strong>
+              <p id="subRam" class="dashboard-stat-sub">-- / -- GB</p>
+              <div class="dashboard-meter"><span id="dashboardRamBar"></span></div>
+            </article>
           </div>
+
+          <article class="dashboard-storage card">
+            <div class="dashboard-section-label">▱ STORAGE &amp; DISK HEALTH</div>
+            <div class="dashboard-storage-row"><strong id="dashboardDiskName">Primary storage</strong><span id="dashboardDiskBadge" class="dashboard-disk-badge">Waiting for data</span></div>
+            <div class="dashboard-storage-meter"><span id="dashboardDiskBar"></span></div>
+            <p id="subDisk" class="dashboard-stat-sub">-- GB free</p>
+            <p id="dashboardDiskWarning" class="dashboard-warning">Connect to your PC to load disk health.</p>
+          </article>
+
+          <div class="dashboard-lower-grid">
+            <article class="dashboard-network card">
+              <div class="dashboard-section-label">⌘ NETWORK &amp; PROCESS MONITORING</div>
+              <p class="dashboard-stat-sub">Live process details are available in Task Manager.</p>
+              <div class="dashboard-network-actions">
+                <button class="secondary-btn" type="button" data-dashboard-nav="tasks">Open Task Manager</button>
+                <button class="secondary-btn" type="button" data-dashboard-nav="doctor">Connection Doctor</button>
+              </div>
+            </article>
+            <article class="quick-launch-panel dashboard-quick-launch">
+              <div class="dashboard-section-label">ϟ QUICK LAUNCH</div>
+              <div class="quick-grid">
+                <button id="launchCalc" class="tool-btn" type="button">▦ Calculator</button>
+                <button id="launchTaskmgr" class="tool-btn" type="button">⌁ Task Manager</button>
+                <button id="launchChrome" class="tool-btn" type="button">🌐 Google Chrome</button>
+                <button id="launchNotepad" class="tool-btn" type="button">▤ Notepad</button>
+              </div>
+              <div class="dashboard-custom-link"><button class="text-action" type="button" data-dashboard-nav="browser">Browser controls</button><button class="text-action" type="button" data-dashboard-nav="assistant">AI Assistant</button></div>
+            </article>
+          </div>
+
+          <article class="dashboard-remote card">
+            <div class="dashboard-section-label">▣ REMOTE SESSION</div>
+            <div class="dashboard-remote-grid">
+              <button class="tool-btn" type="button" data-dashboard-nav="terminal">⌨ Terminal / CMD</button>
+              <button class="tool-btn" type="button" data-dashboard-nav="files">▰ File Manager</button>
+              <button class="tool-btn" type="button" data-dashboard-nav="input">▣ Mouse &amp; Keyboard</button>
+              <button class="tool-btn" type="button" data-dashboard-nav="browser">▣ Browser Control</button>
+              <button class="tool-btn" type="button" data-dashboard-nav="power">⏻ Power Options</button>
+              <button class="tool-btn" type="button" data-dashboard-nav="monitoring">System Details</button>
+            </div>
+          </article>
         </section>
 
         <!-- 2. SYSTEM HEALTH -->
